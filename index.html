@@ -46,11 +46,58 @@ function getMistakes(){try{return JSON.parse(localStorage.getItem('fahd_mistakes
 function addMistake(item){try{const list=getMistakes();if(!list.some(x=>x.q===item.q&&x.show===item.show)){list.unshift({...item, time:new Date().toLocaleDateString()});localStorage.setItem('fahd_mistakes',JSON.stringify(list.slice(0,30)))}}catch(e){}}
 function clearMistakes(){try{localStorage.removeItem('fahd_mistakes')}catch(e){}}
 
-let hear=false,ac;
-function fx(win){if(ar)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const T=ac.currentTime;
- const tone=(f,f2,at,d,type,vol)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,T+at);o.frequency.exponentialRampToValueAtTime(f2,T+at+d);g.gain.setValueAtTime(vol,T+at);g.gain.exponentialRampToValueAtTime(.001,T+at+d);o.connect(g).connect(ac.destination);o.start(T+at);o.stop(T+at+d)};
- if(win){[523,659,784,1047].forEach((f,i)=>tone(f,f,i*.11,.3,'triangle',.3));for(let i=0;i<8;i++)tone(900+R(900),90,.45+i*.11+Math.random()*.05,.08,'square',.18)}
- else[311,294,277].forEach((f,i)=>tone(f,f*.97,i*.36,.32,'sawtooth',.16)),tone(262,196,1.08,.8,'sawtooth',.16)}catch(e){}}
+let ac;
+function fx(win){
+  try{
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    ac.resume();
+    const T = ac.currentTime;
+    if(win){
+      // Enthusiastic cheering crowd applause + triumphant chimes
+      for(let i=0; i<20; i++){
+        const bufferSize = ac.sampleRate * 0.18;
+        const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+        const data = buffer.getChannelData(0);
+        for(let j=0; j<bufferSize; j++) data[j] = Math.random() * 2 - 1;
+        const noise = ac.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ac.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 700 + Math.random() * 1500;
+        filter.Q.value = 1.2;
+        const gain = ac.createGain();
+        const startTime = T + (i * 0.07) + (Math.random() * 0.04);
+        gain.gain.setValueAtTime(0.01, startTime);
+        gain.gain.linearRampToValueAtTime(0.3, startTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.16);
+        noise.connect(filter).connect(gain).connect(ac.destination);
+        noise.start(startTime);
+        noise.stop(startTime + 0.18);
+      }
+      [523, 659, 784, 1047, 1318, 1568].forEach((f, idx) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(f, T + idx * 0.09);
+        g.gain.setValueAtTime(0.35, T + idx * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, T + idx * 0.09 + 0.4);
+        o.connect(g).connect(ac.destination);
+        o.start(T + idx * 0.09);
+        o.stop(T + idx * 0.09 + 0.4);
+      });
+    } else {
+      [220, 196, 174, 140].forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f, T + i * 0.15);
+        g.gain.setValueAtTime(0.25, T + i * 0.15);
+        g.gain.exponentialRampToValueAtTime(0.001, T + i * 0.15 + 0.25);
+        o.connect(g).connect(ac.destination);
+        o.start(T + i * 0.15);
+        o.stop(T + i * 0.15 + 0.25);
+      });
+    }
+  } catch(e){}
+}
 
 function say(t, delayWord = null){
   if(ar) return; // Skip speech in Arabic mode as requested by user
@@ -100,7 +147,7 @@ function next(win){
   if(win) ex.s++;
   exam();
 }
-function exam(){const k=ex.plan[ex.i];if(!k){const t='Well done '+me()+'!';head(t);say(t);m.insertAdjacentHTML('beforeend',`<img src="/src/assets/images/kids_reward_star_1797942269071.jpg" class="badge-img" alt="Badge"><div class="big">🏆<br>${'⭐'.repeat(ex.s)||'💪'}<br>${ex.s} ${ar?'من':'out of'} ${ex.plan.length}</div>`);
+function exam(){const k=ex.plan[ex.i];if(!k){const t='Well done '+me()+'!';head(t);fx(true);party();say(t);m.insertAdjacentHTML('beforeend',`<img src="/src/assets/images/kids_reward_star_1797942269071.jpg" class="badge-img" alt="Badge"><div class="big">🏆<br>${'⭐'.repeat(ex.s)||'💪'}<br>${ex.s} ${ar?'من':'out of'} ${ex.plan.length}</div>`);
  if(ex.miss){const names={T:tr('✏️ Trace'),L:tr('👂 Listen and write')};m.insertAdjacentHTML('beforeend',`<p style="font-size:1.2rem;margin-top:10px">${ar?'للمراجعة مع ماما أو بابا (سجل الأخطاء):':'To practise with mum or dad:'}<br>${[...ex.miss].map(k=>names[k]||k).join('<br>')}</p>`)}return}
  if(k==='T'){ti=R(T.length);trace()}else if(k==='L')listen();else play(k)}
 let stars=0,n=0;
@@ -140,7 +187,7 @@ function showMistakes(){
 function btn(p,h,f){const b=document.createElement('button');b.innerHTML=tr(h);b.onclick=()=>f(b);p.append(b);return b}
 function head(q,snd){hear=!!snd;m.innerHTML=`<h1>${tr(q)}</h1>`;btn(m,'🏠',home);if(!ar)btn(m,'🔊',()=>say(q))}
 function play(k){
- if(n==8){head('Well done '+me()+'!');say('Well done '+me()+'!');m.insertAdjacentHTML('beforeend',`<img src="/src/assets/images/kids_reward_star_1797942269071.jpg" class="badge-img" alt="Badge"><div class="big">${'⭐'.repeat(stars)||'💪'}</div>`);btn(m,'Play again',()=>{stars=n=0;play(k)});return}
+ if(n==8){head('Well done '+me()+'!');fx(true);party();say('Well done '+me()+'!');m.insertAdjacentHTML('beforeend',`<img src="/src/assets/images/kids_reward_star_1797942269071.jpg" class="badge-img" alt="Badge"><div class="big">${'⭐'.repeat(stars)||'💪'}</div>`);btn(m,'Play again',()=>{stars=n=0;play(k)});return}
  if(!n||!play.seen)play.seen=new Set();let x,key,tries=0;do{x=G[k]();key=[x.q,x.show,x.a,x.talk].join('|')}while(play.seen.has(key)&&++tries<60);play.seen.add(key);let first=true,done=false;head(x.q);
  
  const targetSpeech = x.talk || (typeof x.show === 'string' && !x.show.includes('<') ? x.show : null);
@@ -148,7 +195,7 @@ function play(k){
 
  m.insertAdjacentHTML('beforeend',`<div class="big">${x.show}</div><div></div><p style="font-size:1.3rem;font-weight:700">⭐ ${ex?ex.s+' / '+ex.plan.length:stars+' / 8'}</p>`);
  const box=m.querySelector('.big+div');
- x.o.forEach(v=>btn(box,v,b=>{if(done)return;if(v===x.a){done=true;b.className='ok';say('Well done '+me());if(ex)later(()=>next(first));else{if(first)stars++;n++;later(()=>play(k))}}else{first=false;b.className='no';say('Try again');addMistake({q: k, show: x.q, a: x.a})}}))}
+ x.o.forEach(v=>btn(box,v,b=>{if(done)return;if(v===x.a){done=true;b.className='ok';fx(true);party();say('Well done '+me());if(ex)later(()=>next(first));else{if(first)stars++;n++;later(()=>play(k))}}else{first=false;b.className='no';fx(false);say('Try again');addMistake({q: k, show: x.q, a: x.a})}}))}
 let T=[...'satpinmdgockehr',...'0123456789','10','11','12','13','14','15'];let ti=0;
 function trace(){
  const t=T[ti];head('Trace '+t);if(!ar)say('Trace '+t);
@@ -160,7 +207,7 @@ function trace(){
  c.onpointermove=e=>{if(!on)return;const q=at(e);g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke();p=q};
  c.onpointerup=c.onpointercancel=()=>on=false;
  btn(m,'✅ Check',z=>{const d=g.getImageData(0,0,420,420).data;let all=0,hit=0,out=0;for(let i=3;i<d.length;i+=4){const red=d[i]>99&&d[i-3]>200&&d[i-2]<100;if(base[i]>99){all++;if(red)hit++}else if(red)out++}
-  if(hit/all>.6&&out<all*1.2){z.disabled=true;say('Well done '+me());later(()=>{if(ex)next(true);else{ti=(ti+1)%T.length;trace()}});c.style.outline='10px solid #10b981'}else{say('Try again');addMistake({q:'Trace: '+t})}});
+  if(hit/all>.6&&out<all*1.2){z.disabled=true;fx(true);party();say('Well done '+me());later(()=>{if(ex)next(true);else{ti=(ti+1)%T.length;trace()}});c.style.outline='10px solid #10b981'}else{fx(false);say('Try again');addMistake({q:'Trace: '+t})}});
  btn(m,'🧽 Erase',trace);btn(m,'Next',()=>{clearTimeout(tm);if(ex)next(false);else{ti=(ti+1)%T.length;trace()}})}
 function listen(){
  const l=pick(Object.keys(W)),[e,w]=pick(W[l]).split(' '),t=lm?N[l]:'Write the first sound in '+w;
@@ -173,7 +220,7 @@ function listen(){
  c.onpointermove=v=>{if(!p)return;const q=at(v);g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke();p=q};
  c.onpointerup=c.onpointercancel=()=>p=null;
  btn(box,'🧽 Erase',()=>g.clearRect(0,0,420,420));
- btn(box,'👀 Show answer',()=>{box.innerHTML=`<div class="big">${l}</div>`;btn(box,'✅ I got it',z=>{z.disabled=true;say('Well done '+me());later(()=>ex?next(true):listen())});btn(box,'🔁 Try again',()=>{clearTimeout(tm);if(ar)fx(false);addMistake({q:'Listen & Write: '+l});ex?next(false):listen()})})}
+ btn(box,'👀 Show answer',()=>{box.innerHTML=`<div class="big">${l}</div>`;btn(box,'✅ I got it',z=>{z.disabled=true;fx(true);party();say('Well done '+me());later(()=>ex?next(true):listen())});btn(box,'🔁 Try again',()=>{clearTimeout(tm);if(ar)fx(false);else fx(false);addMistake({q:'Listen & Write: '+l});ex?next(false):listen()})})}
 const dg=n=>String(n).replace(/\d/g,c=>'٠١٢٣٤٥٦٧٨٩'[c]);
 const EN=[G,W,T];
 const quiz=(q,list)=>()=>{const [s,a]=pick(list),o=[...new Set(list.map(x=>x[1]))].filter(x=>x!==a);return{q,show:s,a,o:mix([a,...mix(o).slice(0,2)])}};
@@ -188,7 +235,7 @@ const AR=[{
 [...'أبتثجحخدذرزسشصض',...'١٢٣٤٥٦٧']];
 const one=(q,good,bad)=>()=>{const a=pick(good);return{q,show:'🤔',a,o:mix([a,...mix(bad).slice(0,2)])}};
 const tree=(q,names)=>()=>{const f=['👴','👵','👨','👩','👦','👧'],h=R(6),r=f.map((x,i)=>i===h?'❓':x);return{q,show:`<span dir="ltr">${r[0]}${r[1]}<br>${r[2]}${r[3]}<br>${r[4]}${r[5]}</span>`,a:names[h],o:mix([names[h],...mix(names.filter((x,i)=>i!==h)).slice(0,2)])}};
-const bag=['✏️','📏','✂️','🖍️','📚'],toys=['🐶','🍕','🛴','🦆','⚽'],need=['💧','☀️','🌬️','🟫'],noneed=['🍕','🧸','📺','🍭','👟'];
+const bag=['✏️','📏','✂️','🖍️','📚'],toys=['🐶','🍕','🛴','🦆','⚽'],need=['💧','☀️','🌬️','🪴'],noneed=['🍕','🧸','📺','🍭','👟'];
 const box=(w,h)=>`<svg width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="12" fill="#8a5cd0"/></svg>`;
 Object.assign(EN[0],{
 '🧒 My body':quiz('What is this?',[['👁️','eye'],['👂','ear'],['👃','nose'],['👄','mouth'],['✋','hand'],['🦶','foot'],['🦵','leg'],['💪','arm']]),
