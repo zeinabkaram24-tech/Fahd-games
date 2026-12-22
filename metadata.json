@@ -1,0 +1,7 @@
+{
+  "name": "Fahd’s Space Games",
+  "description": "Tablet learning games for a KG1 child: beginning sounds, counting, number order, bigger number, shapes, and letter and number tracing. Space theme with big touch buttons.",
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
