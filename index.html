@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fahd’s Space Games</title>
+<meta name="claude:search" content="Tablet learning games for a KG1 child: beginning sounds, counting, number order, bigger number, shapes, and letter and number tracing. Space theme with big touch buttons.">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#e8f1ff;--card:#fff;--ink:#1d2463;--sun:#ffc928;--ok:#1f9d5b;--no:#e4572e;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121845;--card:#222b6b;--ink:#f1f4ff}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Andika,sans-serif;text-align:center}
+main{max-width:760px;margin:auto;padding:16px}
+h1{font-size:2.2rem;margin:8px}
+button{font:700 2rem Andika,sans-serif;color:var(--ink);background:var(--card);border:3px solid var(--ink);border-radius:22px;min-width:96px;min-height:88px;margin:8px;padding:10px 18px;box-shadow:0 6px 0 var(--ink);touch-action:manipulation}
+button.ok{background:var(--ok);color:#fff}button.no{background:var(--no);color:#fff}
+.menu button{width:44%;min-height:130px;font-size:1.4rem}
+.big{font-size:4rem;line-height:1.35;margin:12px;min-height:90px}
+canvas{background:#fff;border-radius:22px;touch-action:none;width:min(100%,420px)}
+body{min-height:100vh;background:linear-gradient(160deg,#4b2aad,#1673c9 55%,#12b5a5) fixed;color:#fff}
+button{color:#1d2463;background:#fff;border:0;box-shadow:0 7px 0 #0004;transition:transform .12s}button:active{transform:scale(.9)}
+button:nth-child(5n+1){background:#ffd23f}button:nth-child(5n+2){background:#ff9ecb}button:nth-child(5n+3){background:#8ef0a7}button:nth-child(5n+4){background:#8fd8ff}button:nth-child(5n){background:#ffb16b}
+button.ok{background:#14a44d;animation:pop .5s}button.no{background:#e4572e;animation:shake .4s}
+.gift{font-size:1.7rem;margin:6px}.gift b{display:block;font-size:5rem;line-height:1.3;color:#ffd23f;text-shadow:0 6px 0 #c2255c;animation:bob 1.6s infinite alternate}
+.big{animation:pop .5s}input{border:4px solid #ffd23f;margin:8px}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}@keyframes bob{to{transform:translateY(-10px) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main id="m"></main>
+<script>
+const m=document.getElementById('m');
+let ar=false,lm=false;
+const N=Object.fromEntries([...'أبتثجحخدذرزسشصض'].map((c,i)=>[c,'اكتب حرف '+['الألف','الباء','التاء','الثاء','الجيم','الحاء','الخاء','الدال','الذال','الراء','الزاي','السين','الشين','الصاد','الضاد'][i]]));
+const D={'What sound does it start with?':'الكلمة دي بتبدأ بحرف إيه؟','What sound does this picture start with?':'الصورة دي بتبدأ بحرف إيه؟','Listen and write':'اسمع واكتب','Try again':'حاول تاني','Try to cover the grey':'امشي فوق الرمادي','Play again':'العب تاني','Next':'التالي','✅ Check':'✅ صح؟','🧽 Erase':'🧽 امسح','👀 Show answer':'👀 الإجابة','✅ I got it':'✅ كتبته صح','🔁 Try again':'🔁 كلمة تانية','✏️ Trace':'✏️ اكتب فوق الحرف','👂 Listen and write':'👂 اسمع واكتب','🏆 Big test: all games':'🏆 الاختبار الشامل'};
+const tr=t=>!ar?t:D[t]||String(t).replace(/^(Great job|Well done),? /,'برافو يا ').replace(/^Trace /,'اكتب ').replace(/^Write the first sound in /,'اكتب أول حرف في كلمة ');
+const R=n=>Math.random()*n|0, pick=a=>a[R(a.length)];
+const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+function party(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<40;i++){const s=document.createElement('span');s.textContent=pick(['🎉','⭐','🎈','🌟','🍭','🚀','💖']);s.style.cssText=`position:fixed;top:-60px;left:${R(95)}vw;font-size:${24+R(30)}px;pointer-events:none;z-index:9`;document.body.append(s);s.animate([{transform:'none'},{transform:`translate(${R(160)-80}px,115vh) rotate(${R(720)}deg)`}],{duration:1500+R(1200),delay:R(400),fill:'forwards'}).onfinish=()=>s.remove()}}
+function say(t){if(/^(Well done|Great job)/.test(t))party();t=tr(t);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=ar?'ar-EG':'en-US';u.rate=.9;u.pitch=1;u.volume=1;const vs=speechSynthesis.getVoices().filter(v=>(ar?/^ar/:/^en[-_](US|GB)/).test(v.lang)),v=vs.find(v=>/natural|enhanced|premium|samantha|google/i.test(v.name))||vs[0];if(v){u.voice=v;u.lang=v.lang}speechSynthesis.speak(u)}catch(e){}}
+let W={i:['🧊 igloo','🦎 iguana'],s:['☀️ sun','⭐ star','🐍 snake'],a:['🍎 apple','🐜 ant','🐊 alligator'],t:['🐢 turtle','🌳 tree','🐯 tiger'],p:['🐷 pig','🍕 pizza','🐼 panda'],n:['🪺 nest','👃 nose','🥜 nut'],m:['🐵 monkey','🌙 moon','🍄 mushroom'],d:['🐶 dog','🦆 duck','🐬 dolphin'],g:['🐐 goat','🎸 guitar','🍇 grapes'],o:['🐙 octopus','🐂 ox'],c:['🐱 cat','🚗 car','🐄 cow'],k:['🔑 key','🪁 kite'],e:['🥚 egg','🐘 elephant'],h:['🏠 house','🐔 hen','🎩 hat'],r:['🐰 rabbit','🌹 rose','🚀 rocket']};
+const num=(a,lo,hi)=>mix([a,...mix([...Array(hi-lo+1).keys()].map(i=>i+lo).filter(x=>x!==a)).slice(0,2)]);
+const shapes={circle:'⚪',triangle:'🔺',square:'🟦',heart:'❤️',star:'⭐',rectangle:'<svg width="90" height="54"><rect width="90" height="54" fill="#8a5cd0"/></svg>',pentagon:'<svg width="80" height="80"><path d="M40 2 78 30 64 76H16L2 30Z" fill="#1f9d5b"/></svg>',hexagon:'<svg width="90" height="80"><path d="M23 2H67L88 40 67 78H23L2 40Z" fill="#e4572e"/></svg>'};
+let G={
+'🔤 Sounds':()=>{const l=pick(Object.keys(W)),[e,w]=pick(W[l]).split(' ');return{q:'What sound does it start with?',show:e,talk:w,a:l,o:mix([l,...mix(Object.keys(W).filter(x=>x!==l&&!(l==='c'&&x==='k')&&!(l==='k'&&x==='c'))).slice(0,2)])}},
+'🚀 Count':()=>{const n=1+R(15),e=pick(['🚀','🐟','🦀','🍎','⭐','🐢']);return{q:'How many?',show:`<span style="font-size:2.6rem">${Array(n).fill(e).map((x,i)=>x+(i%5==4?'<br>':'')).join('')}</span>`,a:n,o:num(n,Math.max(1,n-3),n+3)}},
+'🔢 Missing number':()=>{const back=R(3)==0,s=R(back?8:12),r=[0,1,2,3].map(i=>back?10-s-i:s+i+1),h=R(4),a=r[h];r[h]='__';return{q:back?'Count backwards':'What is missing?',show:r.join('  '),a,o:num(a,Math.max(0,a-2),a+3)}},
+'🍏 Bigger':()=>{const a=1+R(10);let b;do b=1+R(10);while(b==a);const small=R(2);return{q:small?'Tap the smaller number':'Tap the bigger number',show:'🤔',a:small?Math.min(a,b):Math.max(a,b),o:[a,b]}},
+'🔺 Shapes':()=>{const k=mix(Object.keys(shapes)).slice(0,3),a=pick(k);return{q:'Find the '+a,show:'🔎',a:shapes[a],o:k.map(x=>shapes[x])}},
+'🖼️ Picture sound':()=>{const x=EN[0]['🔤 Sounds']();delete x.talk;x.q='What sound does this picture start with?';return x}};
+let who='',ex=null,tm;try{who=localStorage.getItem('who')||''}catch(e){}
+const me=()=>who.trim()||(ar?'صديقي':'friend'),later=f=>{tm=setTimeout(f,2400)};
+function next(win){if(!win)(ex.miss=ex.miss||new Set()).add(ex.plan[ex.i]);ex.i++;if(win)ex.s++;exam()}
+function exam(){const k=ex.plan[ex.i];if(!k){const t='Great job, '+me()+'!';head(t);say(t);m.insertAdjacentHTML('beforeend',`<div class="big">🏆<br>${'⭐'.repeat(ex.s)||'💪'}<br>${ex.s} ${ar?'من':'out of'} ${ex.plan.length}</div>`);
+ if(ex.miss){const names={T:tr('✏️ Trace'),L:tr('👂 Listen and write')};m.insertAdjacentHTML('beforeend',`<p>${ar?'للمراجعة مع ماما أو بابا:':'To practise with mum or dad:'}<br>${[...ex.miss].map(k=>names[k]||k).join('<br>')}</p>`)}return}
+ if(k==='T'){ti=R(T.length);trace()}else if(k==='L')listen();else play(k)}
+let stars=0,n=0;
+function start(){clearTimeout(tm);ex=null;ar=false;document.body.dir='ltr';m.innerHTML='<h1>Fahd’s Space Games 🚀</h1><p class="gift">🎁 A gift from <b>FAHD</b></p><input placeholder="Your name (in English)" maxlength="20" style="font:1.5rem Andika,sans-serif;text-align:center;padding:10px;border-radius:14px;width:80%"><div class="menu"></div>';
+ const i=m.querySelector('input');i.value=who;i.oninput=()=>{who=i.value.replace(/[<>&]/g,'');try{localStorage.setItem('who',who)}catch(e){}};
+ btn(m.lastChild,'عربي 🐪',()=>setLang(true));btn(m.lastChild,'English 🔤',()=>setLang(false))}
+function setLang(a){ar=a;[G,W,T]=a?AR:EN;ti=0;home()}
+function home(){clearTimeout(tm);ex=null;lm=false;document.body.dir=ar?'rtl':'ltr';m.innerHTML=`<h1>${ar?'ألعاب فهد':'Fahd’s Space Games'} 🚀</h1><div class="menu"></div>`;
+ btn(m.lastChild,ar?'⭐ اختبار صغير':'⭐ Small test',()=>{ex={i:0,s:0,plan:mix([...mix(Object.keys(G)).slice(0,8),'T','L'])};exam()});
+ btn(m.lastChild,'🏆 Big test: all games',()=>{ex={i:0,s:0,plan:mix([...Object.keys(G),'T','L'])};exam()});
+ [...Object.keys(G),'✏️ Trace','👂 Listen and write'].forEach(k=>btn(m.lastChild,k,()=>{stars=0;n=0;k in G?play(k):k[0]==='👂'?listen():trace()}));if(ar)btn(m.querySelector('.menu'),'👂 اسمع الحرف واكتبه',()=>{lm=true;listen()});btn(m,'🌐 عربي / English',start)}
+function btn(p,h,f){const b=document.createElement('button');b.innerHTML=tr(h);b.onclick=()=>f(b);p.append(b);return b}
+function head(q){m.innerHTML=`<h1>${tr(q)}</h1>`;btn(m,'🏠',home);btn(m,'🔊',()=>say(q))}
+function play(k){
+ if(n==8){head('Great job, '+me()+'!');say('Great job, '+me()+'!');m.insertAdjacentHTML('beforeend',`<div class="big">${'⭐'.repeat(stars)||'💪'}</div>`);btn(m,'Play again',()=>{stars=n=0;play(k)});return}
+ const x=G[k]();let first=true,done=false;head(x.q);if(x.talk)m.lastChild.onclick=()=>say(x.talk);
+ say(x.talk||x.q);
+ m.insertAdjacentHTML('beforeend',`<div class="big">${x.show}</div><div></div><p>⭐ ${ex?ex.s+' / '+ex.plan.length:stars+' / 8'}</p>`);
+ const box=m.children[m.children.length-2];
+ x.o.forEach(v=>btn(box,v,b=>{if(done)return;if(v===x.a){done=true;b.className='ok';say('Well done '+me());if(ex)later(()=>next(first));else{if(first)stars++;n++;later(()=>play(k))}}else{first=false;b.className='no';say('Try again')}}))}
+let T=[...'satpinmdgockehr',...'0123456789','10','11','12','13','14','15'];let ti=0;
+function trace(){
+ const t=T[ti];head('Trace '+t);say('Trace '+t);
+ const c=document.createElement('canvas');c.width=c.height=420;m.append(document.createElement('br'),c,document.createElement('br'));
+ const g=c.getContext('2d');g.fillStyle='#c9cde0';g.font='700 280px Andika,sans-serif';g.textAlign='center';g.fillText(t,210,300);
+ const base=g.getImageData(0,0,420,420).data;g.strokeStyle='#e4572e';g.lineWidth=30;g.lineCap='round';let on=false,p;
+ const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*420/r.width,(e.clientY-r.top)*420/r.height]};
+ c.onpointerdown=e=>{on=true;p=at(e);c.setPointerCapture(e.pointerId)};
+ c.onpointermove=e=>{if(!on)return;const q=at(e);g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke();p=q};
+ c.onpointerup=c.onpointercancel=()=>on=false;
+ btn(m,'✅ Check',z=>{const d=g.getImageData(0,0,420,420).data;let all=0,hit=0,out=0;for(let i=3;i<d.length;i+=4){const red=d[i]>99&&d[i-3]>200&&d[i-2]<140;if(base[i]>99){all++;if(red)hit++}else if(red)out++}
+  if(hit/all>.6&&out<all*1.2){z.disabled=true;say('Well done '+me());later(()=>{if(ex)next(true);else{ti=(ti+1)%T.length;trace()}});c.style.outline='10px solid #1f9d5b'}else say('Try to cover the grey')});
+ btn(m,'🧽 Erase',trace);btn(m,'Next',()=>{clearTimeout(tm);if(ex)next(false);else{ti=(ti+1)%T.length;trace()}})}
+function listen(){
+ const l=pick(Object.keys(W)),[e,w]=pick(W[l]).split(' '),t=lm?N[l]:'Write the first sound in '+w;
+ head(lm?'اسمع الحرف واكتبه':'Listen and write');m.lastChild.onclick=()=>say(t);say(t);
+ m.insertAdjacentHTML('beforeend',`<div class="big">${lm?'👂':e}</div><canvas width="420" height="420"></canvas><div></div>`);
+ const c=m.querySelector('canvas'),g=c.getContext('2d'),box=m.lastChild;g.lineWidth=22;g.lineCap='round';g.strokeStyle='#1d2463';let p=null;
+ const at=v=>{const r=c.getBoundingClientRect();return[(v.clientX-r.left)*420/r.width,(v.clientY-r.top)*420/r.height]};
+ c.onpointerdown=v=>{p=at(v);c.setPointerCapture(v.pointerId)};
+ c.onpointermove=v=>{if(!p)return;const q=at(v);g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke();p=q};
+ c.onpointerup=c.onpointercancel=()=>p=null;
+ btn(box,'🧽 Erase',()=>g.clearRect(0,0,420,420));
+ btn(box,'👀 Show answer',()=>{box.innerHTML=`<div class="big">${l}</div>`;btn(box,'✅ I got it',z=>{z.disabled=true;say('Well done '+me());later(()=>ex?next(true):listen())});btn(box,'🔁 Try again',()=>{clearTimeout(tm);ex?next(false):listen()})})}
+const dg=n=>String(n).replace(/\d/g,c=>'٠١٢٣٤٥٦٧٨٩'[c]);
+const EN=[G,W,T];
+const quiz=(q,list)=>()=>{const [s,a]=pick(list),o=[...new Set(list.map(x=>x[1]))].filter(x=>x!==a);return{q,show:s,a,o:mix([a,...mix(o).slice(0,2)])}};
+const AR=[{
+'🔤 أول حرف':G['🔤 Sounds'],
+'🖼️ صورة وحرف':G['🖼️ Picture sound'],
+'🚀 عد':()=>{const n=1+R(7),e=pick(['🐟','🍎','🧁','🐌','⭐']);return{q:'كام واحدة؟',show:e.repeat(n),a:dg(n),o:num(n,1,7).map(dg)}},
+'🔢 الرقم الناقص':()=>{const s=1+R(4),r=[0,1,2,3].map(i=>s+i),h=R(4),a=r[h];r[h]='__';return{q:'إيه الرقم الناقص؟',show:dg(r.join('  ')),a:dg(a),o:num(a,1,8).map(dg)}},
+'👂 الحواس':quiz('بنستخدم أنهي حاسة؟',[['🌈','👁️ البصر'],['🔭','👁️ البصر'],['🔔','👂 السمع'],['🎺','👂 السمع'],['🌸','👃 الشم'],['🧴','👃 الشم'],['🍭','👅 التذوق'],['🍯','👅 التذوق'],['🌵','✋ اللمس'],['🧸','✋ اللمس']]),
+'🍂 الفصول':quiz('ده فصل إيه؟',[['⛄','الشتاء'],['🏖️','الصيف'],['🌷🦋','الربيع'],['🍂','الخريف']])},
+{أ:['🦁 أسد','🐰 أرنب'],ب:['🦆 بطة','🚪 باب','🐄 بقرة'],ت:['🍎 تفاحة','👑 تاج'],ث:['🦊 ثعلب','🐍 ثعبان'],ج:['🐪 جمل','🔔 جرس'],ح:['🐴 حصان','🐳 حوت'],خ:['🐑 خروف','🍑 خوخ'],د:['🐻 دب','🐔 دجاجة'],ذ:['🌽 ذرة','🐺 ذئب'],ر:['🪶 ريشة'],ز:['🦒 زرافة','🌹 زهرة'],س:['🐟 سمكة','🪜 سلم'],ش:['☀️ شمس','🌳 شجرة'],ص:['🚀 صاروخ','📦 صندوق'],ض:['🐸 ضفدع','🦷 ضرس']},
+[...'أبتثجحخدذرزسشصض',...'١٢٣٤٥٦٧']];
+const one=(q,good,bad)=>()=>{const a=pick(good);return{q,show:'🤔',a,o:mix([a,...mix(bad).slice(0,2)])}};
+const tree=(q,names)=>()=>{const f=['👴','👵','👨','👩','👦','👧'],h=R(6),r=f.map((x,i)=>i===h?'❓':x);return{q,show:`<span dir="ltr">${r[0]}${r[1]}<br>${r[2]}${r[3]}<br>${r[4]}${r[5]}</span>`,a:names[h],o:mix([names[h],...mix(names.filter((x,i)=>i!==h)).slice(0,2)])}};
+const bag=['✏️','📏','✂️','🖍️','📚'],toys=['🐶','🍕','🛴','🦆','⚽'],need=['💧','☀️','🌬️','🟫'],noneed=['🍕','🧸','📺','🍭','👟'];
+const box=(w,h)=>`<svg width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="9" fill="#8a5cd0"/></svg>`;
+Object.assign(EN[0],{
+'🧒 My body':quiz('What is this?',[['👁️','eye'],['👂','ear'],['👃','nose'],['👄','mouth'],['✋','hand'],['🦶','foot'],['🦵','leg'],['💪','arm']]),
+'🎒 School bag':one('What goes in your school bag?',bag,toys),
+'📏 Sizes':()=>{const [w,a,b]=pick([['big',box(100,100),box(45,45)],['small',box(45,45),box(100,100)],['tall',box(30,130),box(30,50)],['short',box(30,50),box(30,130)],['long',box(150,24),box(60,24)]]);return{q:'Tap the '+w+' one',show:'🔎',a,o:mix([a,b])}},
+'🎨 Colours':quiz('What colour is it?',[['🟦','blue'],['🟨','yellow'],['🟥','red'],['🟩','green']]),
+'🏠 Rooms':quiz('Which room is it in?',[['🛏️','bedroom'],['🛁','bathroom'],['🍳','kitchen'],['🛋️','living room']]),
+'🌳 Family tree':tree('Who is missing?',['grandpa','grandma','dad','mum','brother','sister']),
+'🌦️ Weather':quiz('What is the weather for this?',[['☂️','rainy'],['🧤','snowy'],['🕶️','sunny'],['🪁','windy']]),
+'🌱 Plants':one('What does a plant need?',need,noneed)});
+Object.assign(AR[0],{
+'🌳 شجرة العيلة':tree('مين اللي ناقص؟',['جدو','تيتا','بابا','ماما','أخ','أخت']),
+'🌱 النبات':one('النبات محتاج إيه؟',need,noneed),
+'🌦️ الطقس':quiz('الجو إيه؟',[['🌧️','ممطر'],['❄️','تلج'],['☀️','مشمس'],['🌬️','رياح']])});
+start();
+</script></body></html>
